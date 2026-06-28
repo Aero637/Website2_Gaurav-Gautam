@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassmorphic Calculator Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Main gradient background matching your image */
+            background: linear-gradient(135deg, #e2f5dc 0%, #b2f0c7 100%);
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Decorative background shapes to enhance the glassmorphism effect */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        body::before {
+            width: 300px;
+            height: 300px;
+            background: #8ed88d;
+            top: 10%;
+            left: 15%;
+            filter: blur(20px);
+            opacity: 0.6;
+        }
+        body::after {
+            width: 250px;
+            height: 250px;
+            background: #3e8154;
+            bottom: 10%;
+            right: 15%;
+            filter: blur(30px);
+            opacity: 0.3;
+        }
+
+        /* Glassmorphic Calculator Container */
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 32px;
+            width: 100%;
+            max-width: 380px;
+            padding: 30px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.08);
+            z-index: 2;
+        }
+
+        .brand-title {
+            color: #2d5e3d;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-align: center;
+            opacity: 0.8;
+        }
+
+        /* Display Screen */
+        .calc-screen {
+            width: 100%;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 18px;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            overflow-hidden: scroll;
+        }
+
+        .calc-screen .history {
+            font-size: 16px;
+            color: #618b6e;
+            min-height: 20px;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .calc-screen .current-input {
+            font-size: 36px;
+            font-weight: 600;
+            color: #1e422a;
+            white-space: nowrap;
+        }
+
+        /* Button Grid */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        /* Standard Glass Button Styling */
+        .btn {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 16px;
+            padding: 20px 0;
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d5e3d;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(62, 129, 84, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Operator/Special Key Customization */
+        .btn-clear {
+            color: #c94a4a;
+            background: rgba(255, 220, 220, 0.6);
+        }
+        .btn-clear:hover {
+            background: rgba(255, 200, 200, 0.85);
+        }
+
+        .btn-op {
+            color: #ffffff;
+            background: rgba(62, 129, 84, 0.75);
+            border: 1px solid rgba(62, 129, 84, 0.2);
+        }
+        .btn-op:hover {
+            background: rgba(62, 129, 84, 0.9);
+            box-shadow: 0 5px 15px rgba(62, 129, 84, 0.3);
+        }
+
+        .btn-equal {
+            grid-column: span 2;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4da46b 0%, #2d5e3d 100%);
+            border: none;
+        }
+        .btn-equal:hover {
+            background: linear-gradient(135deg, #59bd7c 0%, #356e47 100%);
+            box-shadow: 0 5px 18px rgba(45, 94, 61, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <div class="brand-title">Core Calc</div>
+        
+        <div class="calc-screen">
+            <div class="history" id="history"></div>
+            <div class="current-input" id="display">0</div>
+        </div>
+
+        <div class="calc-grid">
+            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn btn-op" onclick="appendOperator('/')">÷</button>
+            <button class="btn btn-op" onclick="appendOperator('*')">×</button>
+            <button class="btn btn-op" onclick="deleteLast()">⌫</button>
+
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn btn-op" onclick="appendOperator('-')">−</button>
+
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn btn-op" onclick="appendOperator('+')">+</button>
+
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            <button class="btn btn-equal" onclick="calculateResult()">=</button>
+
+            <button class="btn" style="grid-column: span 2;" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const historyDisplay = document.getElementById('history');
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = undefined;
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+            if (operation != null) {
+                historyDisplay.innerText = `${previousInput} ${getOperatorSymbol(operation)}`;
+            } else {
+                historyDisplay.innerText = '';
+            }
+        }
+
+        function getOperatorSymbol(op) {
+            if (op === '/') return '÷';
+            if (op === '*') return '×';
+            if (op === '-') return '−';
+            if (op === '+') return '+';
+            return '';
+        }
+
+        function appendNumber(number) {
+            if (number === '.' && currentInput.includes('.')) return;
+            if (currentInput === '0' && number !== '.' || shouldResetDisplay) {
+                currentInput = number;
+                shouldResetDisplay = false;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operation !== undefined && !shouldResetDisplay) {
+                calculateResult();
+            }
+            operation = op;
+            previousInput = currentInput;
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function calculateResult() {
+            let computation;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operation) {
+                case '+':
+                    computation = prev + current;
+                    break;
+                case '-':
+                    computation = prev - current;
+                    break;
+                case '*':
+                    computation = prev * current;
+                    break;
+                case '/':
+                    computation = current === 0 ? "Error" : prev / current;
+                    break;
+                default:
+                    return;
+            }
+
+            // Limit decimal places to avoid floating point styling breaks
+            if (typeof computation === 'number') {
+                computation = Math.round(computation * 100000000) / 100000000;
+            }
+
+            historyDisplay.innerText = `${previousInput} ${getOperatorSymbol(operation)} ${currentInput} =`;
+            currentInput = computation.toString();
+            operation = undefined;
+            previousInput = '';
+            shouldResetDisplay = true;
+            display.innerText = currentInput;
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operation = undefined;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (shouldResetDisplay) return;
+            if (currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
